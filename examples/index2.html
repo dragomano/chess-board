@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chessboard</title>
+  <link rel="stylesheet" href="../dist/index.css" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #1a1a2e; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: system-ui, sans-serif; }
+    .wrapper { background: #16213e; padding: 2rem; border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.3); max-width: 680px; width: 100%; }
+    h1 { color: #e94560; text-align: center; margin-bottom: 1.5rem; font-size: 1.5rem; }
+    .controls { text-align: center; margin-bottom: 1rem; display: flex; align-items: center; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .depth-control { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.5rem; color: #eee; }
+    .depth-control output { min-width: 2ch; }
+    select, button { padding: 0.4rem 0.8rem; border-radius: 6px; border: 1px solid #333; background: #0f3460; color: #eee; font-size: 0.9rem; cursor: pointer; }
+    #board { min-height: 400px; display: flex; justify-content: center; width: 100%; }
+    .chess_board_container { width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <h1><span aria-hidden="true">♚</span> <span id="demo-title">Chessboard</span></h1>
+    <div class="controls">
+      <label id="locale-label" for="locale" style="color:#aaa;">Language</label>
+      <select id="locale">
+        <option value="en">English</option>
+        <option value="ru">Русский</option>
+        <option value="de">Deutsch</option>
+        <option value="it">Italiano</option>
+        <option value="nl">Nederlands</option>
+        <option value="pl">Polski</option>
+        <option value="sl">Slovenščina</option>
+        <option value="el">Ελληνικά</option>
+        <option value="tr">Türkçe</option>
+        <option value="ar">العربية</option>
+      </select>
+      <div class="depth-control">
+        <label id="depth-label" for="depth">Maximum search depth (in plies)</label>
+        <input id="depth" type="range" min="1" max="25" value="10" />
+        <output id="depth-value" for="depth">10</output>
+      </div>
+    </div>
+    <div id="board"></div>
+  </div>
+
+  <script type="module">
+    import { getMessage, mount } from '../dist/index.js';
+
+    const target = document.getElementById('board');
+    const localeSelect = document.getElementById('locale');
+    const title = document.getElementById('demo-title');
+    const languageLabel = document.getElementById('locale-label');
+    const depthLabel = document.getElementById('depth-label');
+    const depthInput = document.getElementById('depth');
+    const depthValue = document.getElementById('depth-value');
+    const game = mount(target, {
+      id: 'board',
+      engineUrl: '../dist/assets/stockfish/stockfish-19-lite-single.js',
+      assetsUrl: '../dist/assets/',
+      assetsCache: true,
+      depth: depthInput.valueAsNumber,
+      locale: localeSelect.value,
+    });
+
+    function updateLocale() {
+      const locale = localeSelect.value;
+      document.documentElement.lang = locale;
+      title.textContent = document.title = getMessage(locale, 'title');
+      languageLabel.textContent = getMessage(locale, 'language');
+      depthLabel.textContent = getMessage(locale, 'depth');
+      game.$set({ locale });
+    }
+
+    localeSelect.addEventListener('change', updateLocale);
+    updateLocale();
+    depthInput.addEventListener('input', () => {
+      depthValue.value = depthInput.value;
+      game.$set({ depth: depthInput.valueAsNumber });
+    });
+  </script>
+</body>
+</html>
